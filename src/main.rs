@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use axum::{Router, routing::post};
-use dog_walking_bookings_api::{AppState, add_owner};
+use dog_walking_bookings_api::{handlers::add_owner, state::AppState};
 use mongodb::options::{ClientOptions, ServerApi, ServerApiVersion};
 
 #[tokio::main]

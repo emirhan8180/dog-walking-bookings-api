@@ -1,10 +1,8 @@
-use std::sync::Arc;
-
 use axum::{Json, extract::State, http::StatusCode};
 use mongodb::bson::Bson;
 use serde::{Deserialize, Serialize};
 
-use crate::state::AppState;
+use crate::handlers::SharedState;
 
 #[derive(Serialize, Deserialize)]
 pub struct Owner {
@@ -17,7 +15,7 @@ pub struct AddOwnerResponse {
 }
 
 pub async fn add_owner(
-    State(state): State<Arc<AppState>>,
+    State(state): SharedState,
     Json(owner): Json<Owner>,
 ) -> Result<Json<AddOwnerResponse>, StatusCode> {
     let result = state

@@ -1,7 +1,10 @@
 use std::sync::Arc;
 
 use axum::{Router, routing::post};
-use dog_walking_bookings_api::{handlers::add_owner, state::AppState};
+use dog_walking_bookings_api::{
+    handlers::{dogs::add_dog, owners::add_owner},
+    state::AppState,
+};
 use mongodb::options::{ClientOptions, ServerApi, ServerApiVersion};
 
 #[tokio::main]
@@ -14,6 +17,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/owner", post(add_owner))
+        .route("/dog", post(add_dog))
         .with_state(app_state);
 
     let server_addr = std::env::var("SERVER_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".to_string());

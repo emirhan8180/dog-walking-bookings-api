@@ -1,14 +1,16 @@
-use std::sync::Arc;
-
-use axum::{Json, extract::State, http::StatusCode};
-use mongodb::bson::Bson;
-use serde::Serialize;
-
-use crate::state::AppState;
+mod app_error;
 
 pub mod bookings;
 pub mod dogs;
 pub mod owners;
+
+use std::sync::Arc;
+
+use axum::{Json, extract::State};
+use mongodb::bson::Bson;
+use serde::Serialize;
+
+use crate::{handlers::app_error::AppError, state::AppState};
 
 type SharedState = State<Arc<AppState>>;
 
@@ -17,7 +19,9 @@ pub struct InsertionResponse {
     id: String,
 }
 
-type InsertionResult = Result<Json<InsertionResponse>, StatusCode>;
+type AppResult<T> = Result<T, AppError>;
+
+type InsertionResult = AppResult<Json<InsertionResponse>>;
 
 async fn insert_data<T>(
     State(state): SharedState,
@@ -27,12 +31,8 @@ async fn insert_data<T>(
 where
     T: Serialize + Send + Sync,
 {
-    let result = state
-        .db
-        .collection(collection_name)
-        .insert_one(data)
-        .await
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let collection = state.db.collection(collection_name);
+    let result = collection.insert_one(data).await?;
     let id = match result.inserted_id {
         Bson::ObjectId(oid) => oid.to_hex(),
         other => other.to_string(),

@@ -1,4 +1,4 @@
-use axum::Json;
+use axum::{Json, extract::Path};
 use futures::TryStreamExt;
 use mongodb::bson::{
     self, doc,
@@ -44,4 +44,10 @@ pub async fn list_upcoming_bookings(
     let results = collection.find(filter).await?.try_collect().await?;
 
     Ok(Json(results))
+}
+
+pub async fn cancel_booking(state: SharedState, Path(id): Path<ObjectId>) -> AppResult<()> {
+    let collection = state.db.collection::<()>("bookings");
+    collection.delete_one(doc! { "_id": id }).await?;
+    Ok(())
 }

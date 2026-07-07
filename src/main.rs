@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use axum::{
     Router,
-    routing::{get, post},
+    routing::{delete, get, post},
 };
 use dog_walking_bookings_api::{
     handlers::{
-        bookings::{list_upcoming_bookings, schedule_booking},
+        bookings::{cancel_booking, list_upcoming_bookings, schedule_booking},
         dogs::add_dog,
         owners::add_owner,
     },
@@ -27,6 +27,7 @@ async fn main() {
         .route("/dog", post(add_dog))
         .route("/bookings", post(schedule_booking))
         .route("/bookings", get(list_upcoming_bookings))
+        .route("/bookings/{id}", delete(cancel_booking))
         .with_state(app_state);
 
     let server_addr = std::env::var("SERVER_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".to_string());
